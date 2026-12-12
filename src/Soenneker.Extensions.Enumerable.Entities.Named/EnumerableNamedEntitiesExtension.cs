@@ -37,6 +37,15 @@ public static class EnumerableNamedEntitiesExtension
         }
 
         // Fast-path: IReadOnlyList<T> (covers List<T>, ImmutableArray-like, etc.)
+        if (source is List<T> list)
+        {
+            var result = new List<IdNamePair>(list.Count);
+            foreach (T item in list)
+                result.Add(new IdNamePair { Id = item.Id, Name = item.Name });
+
+            return result;
+        }
+
         if (source is IReadOnlyList<T> rol)
         {
             var result = new List<IdNamePair>(rol.Count);
