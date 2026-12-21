@@ -75,6 +75,27 @@ public static class EnumerableNamedEntitiesExtension
             return result;
         }
 
+        return ProjectRemaining(source);
+    }
+
+    private static List<IdNamePair> ProjectRemaining<T>(IEnumerable<T> source) where T : INamedEntity
+    {
+        if (source is Queue<T> queue && queue.GetType() == typeof(Queue<T>))
+        {
+            var result = new List<IdNamePair>(queue.Count);
+            foreach (T item in queue)
+                result.Add(new IdNamePair { Id = item.Id, Name = item.Name });
+            return result;
+        }
+
+        if (source is Stack<T> stack && stack.GetType() == typeof(Stack<T>))
+        {
+            var result = new List<IdNamePair>(stack.Count);
+            foreach (T item in stack)
+                result.Add(new IdNamePair { Id = item.Id, Name = item.Name });
+            return result;
+        }
+
         int capacity = source is IReadOnlyCollection<T> readOnly
             ? readOnly.Count
             : System.Linq.Enumerable.TryGetNonEnumeratedCount(source, out int count) ? count : 0;

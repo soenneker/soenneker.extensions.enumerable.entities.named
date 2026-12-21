@@ -15,4 +15,14 @@ public sealed class EnumerableNamedEntitiesExtensionTests : UnitTest
         await Assert.That(pairs[0].Id).IsEqualTo("a");
         await Assert.That(pairs[0].Name).IsEqualTo("Alpha");
     }
+
+    [Test]
+    public void Queue_and_stack_preserve_enumeration_order()
+    {
+        var items = new[] { new NamedEntity { Id = "a", Name = "First" }, new NamedEntity { Id = "b", Name = "First" } };
+        var queue = new Queue<NamedEntity>(items);
+        var stack = new Stack<NamedEntity>(items);
+        if (queue.ToIdNamePairs()[0].Id != "a" || stack.ToIdNamePairs()[0].Id != "b")
+            throw new System.InvalidOperationException("Unexpected order or ID comparison.");
+    }
 }
