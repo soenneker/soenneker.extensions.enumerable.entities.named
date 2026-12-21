@@ -2,7 +2,6 @@
 using Soenneker.Entities.Named.Abstract;
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
-using System.Linq;
 
 namespace Soenneker.Extensions.Enumerable.Entities.Named;
 
@@ -36,7 +35,6 @@ public static class EnumerableNamedEntitiesExtension
             return result;
         }
 
-        // Fast-path: IReadOnlyList<T> (covers List<T>, ImmutableArray-like, etc.)
         if (source is List<T> list)
         {
             var result = new List<IdNamePair>(list.Count);
@@ -69,21 +67,20 @@ public static class EnumerableNamedEntitiesExtension
             return result;
         }
 
-        // Pre-size if we can without enumerating
-        if (source.TryGetNonEnumeratedCount(out int count) && count > 0)
+        if (source is HashSet<T> set)
         {
-            var result = new List<IdNamePair>(count);
-            foreach (T e in source)
-                result.Add(new IdNamePair { Id = e.Id, Name = e.Name });
+            var result = new List<IdNamePair>(set.Count);
+            foreach (T item in set)
+                result.Add(new IdNamePair { Id = item.Id, Name = item.Name });
             return result;
         }
 
-        // Unknown count
-        {
-            var result = new List<IdNamePair>();
-            foreach (T e in source)
-                result.Add(new IdNamePair { Id = e.Id, Name = e.Name });
-            return result;
-        }
+        int capacity = source is IReadOnlyCollection<T> readOnly
+            ? readOnly.Count
+            : System.Linq.Enumerable.TryGetNonEnumeratedCount(source, out int count) ? count : 0;
+        var fallback = new List<IdNamePair>(capacity);
+        foreach (T item in source)
+            fallback.Add(new IdNamePair { Id = item.Id, Name = item.Name });
+        return fallback;
     }
 }
